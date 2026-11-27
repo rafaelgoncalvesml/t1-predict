@@ -1,0 +1,55 @@
+# /etc/systemd/system/t1-api.service
+#
+# Servico de ingestao de telemetria — T1 Predict
+#
+#   sudo cp deploy/t1-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now t1-api
+#   sudo systemctl status t1-api
+#   journalctl -u t1-api -f          # acompanhar em tempo real
+
+[Unit]
+Description=T1 Predict - servico de ingestao de telemetria
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/t1-predict
+
+# Chaves e configuracao ficam FORA do repositorio.
+# Ver deploy/t1-api.env.exemplo
+EnvironmentFile=/etc/t1-predict.env
+
+# --workers 1 e obrigatorio: o servico mantem estado em memoria e varios
+# processos teriam copias divergentes. Ver o cabecalho de wsgi.py.
+ExecStart=/opt/t1-predict/.venv/bin/gunicorn \
+    --workers 1 \
+    --threads 8 \
+    --bind 0.0.0.0:${PORT} \
+    --timeout 30 \
+    --access-logfile - \
+    --error-logfile - \
+    wsgi:app
+
+Restart=always
+RestartSec=5
+
+# Permite escutar na porta 80 sem rodar como root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+# Endurecimento basico: o processo nao precisa de mais nada alem da
+# propria pasta de trabalho.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/opt/t1-predict
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=t1-api
+
+[Install]
+WantedBy=multi-user.target

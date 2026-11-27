@@ -1,0 +1,4 @@
+# a interface foi desenhada para fundo escuro; sem isto ela segue o navegador
+[theme]
+base = "dark"
+primaryColor = "#E5484D"

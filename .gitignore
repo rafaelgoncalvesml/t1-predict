@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# segredos
+.env
+*.env
+!*.env.exemplo
+config.h
+*.pem
+.streamlit/secrets.toml
+
+# gerados em execucao
+telemetria_ingerida.csv
+RESULTADOS_MODELO.md
+*.log
